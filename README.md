@@ -107,7 +107,7 @@ There is an example file `kimai-conf.example.json` in the repository — copy or
 - A `vercel.json` is included to deploy the webhook as a serverless function. The default route sends requests to `/api/webhook`.
 - If you are specifically searching for the long-polling implementation of this project, see: https://github.com/Juanryhn/bot-kimai-long-polling
 - The `/ask` command content is sent to the Groq model and must return a JSON object with an `entries` array matching the expected shape.
-- Use `/timesheets` to report from the 19th of the previous month through today, or provide both dates, such as `/timesheets 2026-10-19 to 2026-11-17`. Dates may use `YYYY-MM-DD` or `DD-MM-YYYY`. The report ignores weekends, counts a weekday as complete at 8 hours total or at 2 hours of activity 28, and lists weekdays below the applicable threshold.
+- Use `/timesheets` to report the current cycle through today. A cycle starts on the 19th and ends on the 18th of the following month: on the 18th the range is the 19th of last month through today, and from the 19th onward it resets to the 19th of this month through today. You can also provide both dates, such as `/timesheets 2026-10-19 to 2026-11-18`. Dates may use `YYYY-MM-DD` or `DD-MM-YYYY`. The report ignores weekends, counts a weekday as complete at 8 hours total or at 2 hours of activity 28, and lists weekdays below the applicable threshold.
 - The repository includes a basic rate limiter to prevent rapid repeated requests.
 
 ## Troubleshooting

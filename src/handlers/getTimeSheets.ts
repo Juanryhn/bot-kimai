@@ -16,6 +16,8 @@ interface DayTotals {
 
 const STANDARD_MINIMUM_SECONDS = 8 * 60 * 60;
 const ACTIVITY_28_MINIMUM_SECONDS = 2 * 60 * 60;
+const CYCLE_START_DAY = 19;
+const CYCLE_END_DAY = 18;
 
 function formatDate({ year, month, day }: DateParts): string {
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
@@ -50,12 +52,20 @@ function getDefaultRange(today = new Date()): {
   begin: DateParts;
   end: DateParts;
 } {
-  const previousMonth = new Date(today.getFullYear(), today.getMonth() - 1, 19);
+  // A cycle runs from the 19th to the 18th of the following month. Past the
+  // 18th cutoff, today already belongs to the next cycle.
+  const startMonthOffset = today.getDate() > CYCLE_END_DAY ? 0 : -1;
+  const cycleStart = new Date(
+    today.getFullYear(),
+    today.getMonth() + startMonthOffset,
+    CYCLE_START_DAY,
+  );
+
   return {
     begin: {
-      year: previousMonth.getFullYear(),
-      month: previousMonth.getMonth() + 1,
-      day: 19,
+      year: cycleStart.getFullYear(),
+      month: cycleStart.getMonth() + 1,
+      day: CYCLE_START_DAY,
     },
     end: {
       year: today.getFullYear(),
@@ -79,7 +89,7 @@ function parseRequestedRange(
     .split(/\s+/);
   if (values.length !== 2) {
     return {
-      error: "Provide both dates, e.g. /timesheets 2026-10-19 2026-11-17.",
+      error: "Provide both dates, e.g. /timesheets 2026-10-19 2026-11-18.",
     };
   }
 
@@ -266,6 +276,7 @@ const createReport = (
   const lines = [
     "📊 <b>TIMESHEET SUMMARY</b>",
     "",
+    `🔁 <b>Cycle rule:</b> 19th → 18th of the following month`,
     `📌 <b>Completion rules:</b> work: 8h total | leave (Activity 28): 2h`,
     "",
     `🗓️ <b>Period:</b> <code>${formatReplyDate(begin)} to ${formatReplyDate(end)}</code>`,
