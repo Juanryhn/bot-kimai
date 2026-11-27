@@ -211,9 +211,14 @@ const getCompletionDisplay = (
   totalDays: number,
 ): { percentage: number; progressBar: string; statusIcon: string } => {
   const percentage = totalDays === 0 ? 100 : (filledDays / totalDays) * 100;
-  const progressBlocks = Math.round(percentage / 5);
+  // One block per weekday, capped at 20 so long ranges stay on one line.
+  const blockCount = Math.min(totalDays, 20);
+  const filledBlocks =
+    totalDays === 0 ? 0 : Math.round((filledDays / totalDays) * blockCount);
   const progressBar =
-    "🟩".repeat(progressBlocks) + "⬜".repeat(20 - progressBlocks);
+    blockCount === 0
+      ? "—"
+      : "🟩".repeat(filledBlocks) + "⬜".repeat(blockCount - filledBlocks);
   let statusIcon: string;
   if (percentage === 100) {
     statusIcon = "✅";
